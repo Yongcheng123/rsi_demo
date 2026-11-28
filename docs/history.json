@@ -9763,6 +9763,179 @@
       "notes_changed": false,
       "stall_after": 35,
       "p_meta_after": 0.6
+    },
+    {
+      "gen": 56,
+      "ts": "2026-11-28T20:18:58.973Z",
+      "type": "L1",
+      "provider": "openai",
+      "model": "minimax-m3",
+      "effort": "high",
+      "mock": false,
+      "accepted": false,
+      "reason": "no significant improvement: 56.1244× vs champion 56.1485× (needs > 58.956×, i.e. +5%)",
+      "delta": -0.0004,
+      "candidate": {
+        "score": 56.1244,
+        "score_train": 41.7737,
+        "correct": true,
+        "noise_pct": 30.65,
+        "bytes": 22051,
+        "tasks": {
+          "topK": {
+            "speedup": 34.5501,
+            "speedup_train": 18.8869,
+            "us": 65,
+            "base_us": 2476.5,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 78.5111,
+            "speedup_train": 91.4934,
+            "us": 157.4,
+            "base_us": 12525.4,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 134.8593,
+            "speedup_train": 80.8799,
+            "us": 86.9,
+            "base_us": 10485.9,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 259.1026,
+            "speedup_train": 173.7073,
+            "us": 103.4,
+            "base_us": 27212.5,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 32.0812,
+            "speedup_train": 23.2044,
+            "us": 1842.1,
+            "base_us": 59021.2,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 348.8204,
+            "speedup_train": 281.3451,
+            "us": 49.6,
+            "base_us": 17645.3,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 3.9514,
+            "speedup_train": 2.9057,
+            "us": 948.4,
+            "base_us": 4305.3,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 23.4894,
+            "speedup_train": 20.1355,
+            "us": 1132.8,
+            "base_us": 27112.9,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_measured": {
+        "score": 56.1485,
+        "score_train": 41.3452,
+        "correct": true,
+        "noise_pct": 81,
+        "bytes": 22287,
+        "tasks": {
+          "topK": {
+            "speedup": 33.1875,
+            "speedup_train": 18.5838,
+            "us": 72.4,
+            "base_us": 2473.8,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 79.8411,
+            "speedup_train": 90.1444,
+            "us": 162.1,
+            "base_us": 12551,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 134.3577,
+            "speedup_train": 80.3732,
+            "us": 87.3,
+            "base_us": 10512,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 257.5814,
+            "speedup_train": 173.9708,
+            "us": 104.1,
+            "base_us": 27021.6,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 31.162,
+            "speedup_train": 21.94,
+            "us": 1996.5,
+            "base_us": 59047.2,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 363.8375,
+            "speedup_train": 277.3425,
+            "us": 49.4,
+            "base_us": 17690.2,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 3.955,
+            "speedup_train": 2.9089,
+            "us": 914.3,
+            "base_us": 4294.6,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 24.0238,
+            "speedup_train": 20.5951,
+            "us": 1122.2,
+            "base_us": 27110.8,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_failed": false,
+      "noise_pct": 30.65,
+      "seed": 3235691996,
+      "runner": {
+        "node": "v20.20.2",
+        "platform": "linux",
+        "arch": "x64",
+        "cpus": 4,
+        "cpu": "AMD EPYC 7763 64-Core Processor"
+      },
+      "arena_ms": 146053,
+      "usage": {
+        "input_tokens": 19758,
+        "output_tokens": 10784,
+        "cache_read": 256,
+        "cache_write": 0,
+        "cost_usd": 0,
+        "calls": 2
+      },
+      "summary": "This candidate preserves the known-correct champion implementation and changes only matMul’s right-operand transpose, replacing two identical representation-specific loops with one shared loop. The unified loop performs exactly the same indexed reads and writes, so the downstream transposed layout, exact arithmetic, FMA behavior, odd-size tails, output type, and argument immutability are unchanged. The change removes redundant branching and duplicated code but is expected to be performance-neutral rather than sufficient to clear the required 5% aggregate improvement.",
+      "proposal_error": null,
+      "repaired": false,
+      "run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/46185364956",
+      "improver_changed": false,
+      "notes_changed": false,
+      "stall_after": 36,
+      "p_meta_after": 0.6
     }
   ],
   "runs": [
