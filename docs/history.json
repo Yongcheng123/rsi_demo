@@ -9936,6 +9936,179 @@
       "notes_changed": false,
       "stall_after": 36,
       "p_meta_after": 0.6
+    },
+    {
+      "gen": 57,
+      "ts": "2026-11-29T07:42:31.767Z",
+      "type": "L1",
+      "provider": "openai",
+      "model": "minimax-m3",
+      "effort": "high",
+      "mock": false,
+      "accepted": false,
+      "reason": "no significant improvement: 54.5008× vs champion 58.4079× (needs > 61.328×, i.e. +5%)",
+      "delta": -0.0669,
+      "candidate": {
+        "score": 54.5008,
+        "score_train": 39.9729,
+        "correct": true,
+        "noise_pct": 62.82,
+        "bytes": 22284,
+        "tasks": {
+          "topK": {
+            "speedup": 35.0637,
+            "speedup_train": 18.9708,
+            "us": 66.5,
+            "base_us": 2471.8,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 84.0316,
+            "speedup_train": 94.1646,
+            "us": 149.5,
+            "base_us": 12501.1,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 124.7552,
+            "speedup_train": 79.9162,
+            "us": 87.3,
+            "base_us": 10658.6,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 199.8998,
+            "speedup_train": 127.1472,
+            "us": 134.1,
+            "base_us": 27042.2,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 30.281,
+            "speedup_train": 21.8137,
+            "us": 1952.5,
+            "base_us": 59751.8,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 377.4128,
+            "speedup_train": 277.0124,
+            "us": 47.8,
+            "base_us": 17658.1,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 3.9079,
+            "speedup_train": 2.9117,
+            "us": 920.5,
+            "base_us": 4304.1,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 23.7204,
+            "speedup_train": 20.4094,
+            "us": 1127.5,
+            "base_us": 27107.3,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_measured": {
+        "score": 58.4079,
+        "score_train": 41.5333,
+        "correct": true,
+        "noise_pct": 25.34,
+        "bytes": 22287,
+        "tasks": {
+          "topK": {
+            "speedup": 40.9526,
+            "speedup_train": 18.8638,
+            "us": 56.9,
+            "base_us": 2477,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 80.3338,
+            "speedup_train": 90.9023,
+            "us": 155.6,
+            "base_us": 12516,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 130.5055,
+            "speedup_train": 81.852,
+            "us": 85.8,
+            "base_us": 10585.7,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 258.8978,
+            "speedup_train": 173.9428,
+            "us": 103.9,
+            "base_us": 26987.1,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 30.1118,
+            "speedup_train": 21.9895,
+            "us": 1957.5,
+            "base_us": 59011.9,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 367.3345,
+            "speedup_train": 277.0231,
+            "us": 47.8,
+            "base_us": 17638.3,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 4.6463,
+            "speedup_train": 2.9208,
+            "us": 923.1,
+            "base_us": 4291.3,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 23.7101,
+            "speedup_train": 20.3843,
+            "us": 1121.2,
+            "base_us": 27091.1,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_failed": false,
+      "noise_pct": 62.82,
+      "seed": 3289241193,
+      "runner": {
+        "node": "v20.20.2",
+        "platform": "linux",
+        "arch": "x64",
+        "cpus": 4,
+        "cpu": "AMD EPYC 7763 64-Core Processor"
+      },
+      "arena_ms": 144974,
+      "usage": {
+        "input_tokens": 20134,
+        "output_tokens": 13193,
+        "cache_read": 289,
+        "cache_write": 0,
+        "cost_usd": 0,
+        "calls": 2
+      },
+      "summary": "I changed only `lis`, replacing its dynamically growing ordinary-array tails with a per-call `Float64Array` plus an explicit active-length counter. The strict lower-bound search and all other exports remain unchanged, so LIS semantics, immutability, and output are preserved; the change removes array-growth and backing-store reallocations while making the binary-search accesses packed and typed, potentially improving the slowest fast task without risking the hard correctness gate.",
+      "proposal_error": null,
+      "repaired": false,
+      "run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/46238914153",
+      "improver_changed": false,
+      "notes_changed": false,
+      "stall_after": 37,
+      "p_meta_after": 0.6
     }
   ],
   "runs": [
