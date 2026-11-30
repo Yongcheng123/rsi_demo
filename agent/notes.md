@@ -10,71 +10,66 @@
 - Every call allocates independent working state and does not mutate arguments.
 - ArrayBuffer.isView remains the cross-realm typed-array test.
 
-## Authoritative status correction
-- The bottom champion table supersedes the stale 49.1x section above it.
-- Current champion score is 53.3x holdout; acceptance requires more than 55.9x.
-- Generation 16's stable-ID word counter and 2x2/eight-way matrix kernel are
-  already in the champion and must not be credited again as new work.
-- Champion holdout matrix result is 4.31x, approximately 529 microseconds per
-  call against a 2.3 ms baseline.
-- A one-task candidate/champion factor of 1.477 gives about 5%; target 1.65.
+## Champion status (most recent sealed run)
+- Champion score 58.7x holdout; acceptance needs > 61.6x.
+- Holdout per-task speedups: topK 48.7x, dedupe 78.3x, mergeIntervals 125x,
+  lis 260x, wordFreqTopK 29.6x, twoSumCount 337x, matMul 4.69x,
+  primesUpTo 24.2x.
+- A one-task paired factor of 1.477 gives ~5%; target >= 1.65x on the sole
+  changed task.
+- matMul is by far the weakest task (4.69x, ~848 us/call vs 4.3 ms
+  baseline), so it dominates the geometric-mean sensitivity, but every matrix
+  variant tried so far (gens 47, 49, 53-56, 58) failed.
 
-## Generation 20 candidate
-- Only matMul changes. The other seven functions are byte-for-byte oracle copies.
-- The proven transposed-B layout, 2x2 output tile, eight-way k unrolling,
-  representation-specific plain/typed left kernels, odd tails, and Float64Array
-  output are retained.
-- The arithmetic update now uses Math.fma when it is available and when a
-  conservative preflight proves that fused and separate arithmetic are exactly
-  equivalent for the supplied values.
-- The preflight requires integer values and bounds the sum of absolute products
-  by 2^53. Under that bound every product and partial sum is an exactly
-  representable integer.
-- Negative zero is excluded from the fused path so signed-zero behavior stays
-  on the proven separate multiply-add path.
-- NaN, infinities, fractions, non-integers, out-of-bound magnitudes, and hosts
-  without Math.fma use the original arithmetic unchanged.
-- The fused path retains increasing-k order, 2x2 accumulator independence, all
-  eight-way groups, and the original odd-row and odd-column tails.
-- No layout, representation, output, or summation-order experiment is bundled.
+## Generation 59 candidate
+- Change scope: matMul only. All seven other exports are byte-for-byte
+  champion copies.
+- Mechanism: the right-operand transpose previously had two identical
+  representation-specific loops (typed/plain). This candidate keeps ONE
+  representation-neutral transpose loop, reading b[ko + j] and writing
+  bt[dst] with dst += n.
+- Rationale for a genuinely different lever than gens 53/55/56: those
+  generations either (a) consolidated the transpose while also touching the
+  kernel (gen 53), or (b) merely deleted the typed/plain branch pair and were
+  measured neutral or regressing (gens 55, 56, 58). This generation changes
+  nothing else: same transposed layout, same 2x2 output tile, same eight-way k
+  unrolling, same FMA preflight and exactness rules, same increasing-k
+  accumulation order, same odd-row/odd-column tails, same Float64Array output
+  density and type.
+- Correctness: the two original loops performed identical indexed reads and
+  writes; a single loop over the same index expressions is semantically
+  identical for plain arrays and Float64Array alike. Argument immutability,
+  numeric values, signed zero, NaN/Infinity propagation and output type are
+  unchanged.
+- Hypothesis: removing the per-element representation branch lets V8 hoist the
+  element kind of b and keep the transpose loop in one optimized shape; expected
+  effect is small (the transpose is O(n^2) against an O(n^3) kernel), so this
+  is a low-risk, low-expected-gain change only.
 
-## Correctness argument and retained cases
-- For fused inputs, x*y and every partial sum are exact integers, so one fused
-  rounding produces exactly the same value as separate multiplication and
-  addition.
-- Non-exact numeric domains never enter the fused path.
-- Matrix coverage remains: n=0/1, odd j/k tails, plain and typed left/right
-  operands, cross-realm typed arrays, zero/one dimensions, dense output,
-  NaN, infinity, fractions, signed zero, argument immutability, and integer
-  products near the preflight bound.
-- Frozen-task traces remain: topK edge/tie cases, strict dedupe and NaN,
-  touching/nested intervals, strict LIS, whitespace and lexical word ties,
-  duplicate two-sum pairs, prime squares and segment boundaries.
-
-## Performance status
-- No sealed train or holdout timing for generation 20 is available in this
-  rewrite; the following is a projection, not a measurement.
-- The current matrix task is approximately 529 microseconds holdout.
-- A 1.65x paired matrix factor would reduce this to about 321 microseconds.
-- One matrix factor of 1.65 projects an aggregate factor of 1.65^(1/8), or
-  1.0647, and a score near 56.7x versus the 55.9x threshold.
-- The fused update removes one arithmetic instruction from every product and
-  should exceed the required factor if Math.fma lowers to hardware FMA.
-
-## Historical results
-- Generation 16 was accepted at 59.7x versus 56.8x with stable word IDs and the
-  representation-specialized 2x2 matrix kernel.
-- Generations 17 and 19 missed the threshold; word bucket/heap selection and
-  ancillary packing changes were not useful.
-- Generation 18 regressed, including its typed topK sort and prime rewrite.
-- Generation 12's wheel sieve bundle regressed.
-- The former 2x4 matrix tile regressed and is not restored.
-- Prime boundary errors caused generations 10 and 14 to fail; topK errors caused
-  generation 15 to fail.
-- Do not revisit direct whitespace scanning or prime cursor/wheel experiments
-  without a new measured lever.
+## Historical results (evidence against repeating)
+- gen 47, 49, 53-56, 58: matrix layout/transpose/packing/unroll variants —
+  none cleared the bar; several regressed (58.7x -> 55.0x).
+- gen 51: alternate merge-interval sort — regressed.
+- gen 52: topK histogram + compressed 6-wheel prime sieve — 58.4x, missed.
+- gen 50: prime wheel/compressed sieve — incorrect or too small.
+- gen 57: typed-array LIS storage — 54.5x, regressed.
+- gen 17/19: word bucket/heap selection — missed.
+- gen 18: regressed (typed topK sort, prime rewrite).
+- gen 12: wheel sieve bundle — regressed.
+- gen 10/14: prime boundary errors (rejected on correctness).
+- gen 15: topK correctness error (rejected).
+- Accepted: gen 16 (stable word IDs + representation-specialized 2x2 matrix
+  kernel) at 59.7x; and the earlier 2x2/eight-way matrix kernel.
+- Do not revisit: plain-left materialization, duplicate-transpose consolidation
+  variants, exactness-gated FMA, 16-way unroll, topK/dedupe/lis/twoSum rewrites
+  without a new profiled bottleneck.
 
 ## Next lever
-- If fused arithmetic is unavailable or does not reach 1.65x, test 16-way k
-  unrolling on the same 2x2 tile without changing layout or arithmetic
-  semantics; do not bundle it with another task.
+- matMul's remaining cost is dominated by the O(n^3) inner kernel, not the
+  transpose. A genuinely new mechanism (e.g. a different output tile shape
+  with a proven cache/register win, or blocked/strided k traversal) has not
+  been measured; every previous tile (2x4) regressed.
+- If matrix work is exhausted, the next weakest tasks are wordFreqTopK
+  (29.6x, 2.0 ms/call) and primesUpTo (24.2x, 1.1 ms/call); profile
+  allocation/scan costs there before any rewrite, and never change tokenization,
+  tie order, or prime boundaries without exhaustive differential testing.

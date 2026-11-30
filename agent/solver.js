@@ -274,23 +274,12 @@ export function matMul(a, b, n) {
 
   const fuse = Math.fma !== undefined && fuseSafe(a, b, n);
   const bt = new Float64Array(n * n);
-  if (ArrayBuffer.isView(b)) {
-    for (let k = 0; k < n; k++) {
-      const ko = k * n;
-      let dst = k;
-      for (let j = 0; j < n; j++) {
-        bt[dst] = b[ko + j];
-        dst += n;
-      }
-    }
-  } else {
-    for (let k = 0; k < n; k++) {
-      const ko = k * n;
-      let dst = k;
-      for (let j = 0; j < n; j++) {
-        bt[dst] = b[ko + j];
-        dst += n;
-      }
+  for (let k = 0; k < n; k++) {
+    const ko = k * n;
+    let dst = k;
+    for (let j = 0; j < n; j++) {
+      bt[dst] = b[ko + j];
+      dst += n;
     }
   }
 
