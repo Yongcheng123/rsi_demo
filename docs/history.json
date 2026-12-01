@@ -10456,6 +10456,179 @@
       "stall_after": 0,
       "p_meta_after": 0.2,
       "improver_md": "# Improver — strategy for rewriting `agent/solver.js`\n\n## Objective and acceptance economics\n\n- Optimize the hidden-input geometric mean. A proposal is accepted only if it is exactly correct and exceeds the champion by more than 5%.\n- Use the fresh champion measurements, not stale prose. Record the champion score and required score before proposing a change.\n- One task must improve by at least `1.477×` to clear 5% by itself. Target at least `1.65×` paired candidate/champion factor; use `1.85×` for a safer margin.\n- Do not bundle unrelated changes. Multiple modest wins are not a substitute for one clearly measured, robust win.\n- Never claim a projected gain as measured. The evaluator’s paired timings and correctness result decide acceptance.\n\n## Evidence from recent generations\n\n- Matrix work dominates this loop’s failures. Gens 47, 49, 53–56, and 58 tried layout, transpose, packing, FMA, or unrolling variants; none cleared the bar, and several regressed substantially.\n- Do not repeat those variants without a materially new measured mechanism. In particular, avoid another plain-left materialization, duplicate-transpose consolidation, exactness-gated FMA, or simple 16-way-unroll experiment.\n- Gens 48, 50, and 52 revisited prime-wheel/compressed-sieve ideas and were either incorrect or too small. Gens 8, 10, 14, and 15 established that prime and topK rewrites are correctness hazards.\n- Gens 51 and 57 tried alternate merge-interval sorting and typed-array LIS storage; both regressed or missed the threshold.\n- Accepted work removed substantial work while preserving an existing proven kernel. Small cleanup, source consolidation, and representation-specific special cases have repeatedly produced noise-level or negative gains.\n- With 38 consecutive rejections, stop cycling through already-failed ideas. First identify a new bottleneck with profiling; otherwise make no speculative rewrite.\n\n## Current campaign: find a genuinely new matrix bottleneck\n\n### Audit before editing\n\n- Treat the current matrix implementation as the correctness oracle, not as a convenient target for cleanup.\n- Measure separately: right-operand transpose/allocation, left/right loads, output allocation, arithmetic, and representation-specific branches.\n- Benchmark plain/plain, plain/typed, typed/plain, and typed/typed cases, plus dimension and tail distributions.\n- Compare the current right-transpose cost with the arithmetic cost. A layout change is justified only if allocation/transpose is large enough to plausibly produce a `1.65×` whole-task gain.\n- Check whether transposing B is necessary for cache behavior. Test the hypothesis with a prototype outside the final candidate; do not combine several layout changes.\n- Preserve the current 2×2 tile, eight-way `k` unrolling, increasing-`k` accumulation order, output type/density, tails, and separate plain/typed paths.\n- If no profile shows a new lever with plausible headroom, abandon matrix work rather than resubmitting a known variant.\n\n### Candidate shape\n\n- One candidate changes one matrix mechanism only.\n- A layout candidate may change B representation/access without changing arithmetic. An arithmetic candidate must leave layout unchanged.\n- Keep exact output behavior: numeric values, signed zero, NaN propagation, output density/type, and argument immutability.\n- Reject any candidate whose fresh paired factor is below `1.65×` on either relevant split, or which regresses a representation subset by more than benchmark noise.\n\n## Fallback campaign: only after a measured matrix dead end\n\n- Examine the slowest task relative to its algorithmic work, beginning with `wordFreqTopK` or `primesUpTo`. Profile allocations, scans, marking, and output construction rather than rewriting from intuition.\n- Prefer removal of a large concrete workload with a proof that ordering, ties, duplicate semantics, and boundaries are unchanged.\n- For primes, do not alter wheel layout, candidate mapping, or base-prime boundaries without a dedicated boundary proof and exhaustive small-range differential tests.\n- For word frequency, do not change tokenization, trimming, case handling, stable IDs, count cutoff, or lexical tie order. Look only for a separately measured allocation/scan bottleneck.\n- Do not revisit topK, dedupe, mergeIntervals, lis, or twoSumCount unless profiling exposes a new bottleneck; their recent replacement attempts failed.\n\n## Measurement protocol\n\n1. Copy the current champion to a temporary oracle. Edit only the final `agent/solver.js`; leave all frozen exports byte-for-byte unchanged.\n2. Run correctness before timing. Any mismatch rejects the proposal immediately.\n3. Establish fresh champion timings with warmup, repeated alternating rounds, and medians. Alternate oracle/candidate order to reduce JIT, GC, and thermal drift.\n4. Measure train and holdout separately. Use the weaker split for forecasting and reject regressions larger than noise.\n5. Compute the aggregate projection from the product of paired per-task factors. Do not submit a projection near `1.477×`; require at least `1.65×` on the sole changed task.\n6. Re-run correctness after timing because GC or stateful mistakes can be order-dependent.\n7. The final candidate must contain only the measured change and measured representation paths—not speculative cleanup or visible-value specialization.\n\n## Correctness gate\n\n- Differential-test the complete solver against the oracle on randomized inputs and retained traces.\n- For matrix multiplication, cover plain/typed and cross-realm typed arrays in every left/right combination; zero/one dimensions; rectangular and odd tails; NaN, infinities, fractions, signed zero, and dense output; verify argument immutability.\n- Preserve exact per-element accumulation order and output numeric type. Verify output density and representation exactly.\n- For every frozen task, run retained edge traces as regression checks. Copying a frozen implementation is preferable to “improving” it.\n- Any changed tie order, duplicate handling, tokenization, occurrence semantics, prime boundary, numeric type, or hidden-input assumption rejects the candidate regardless of speed.\n\n## Sandbox and anti-overfitting rules\n\n- Preserve exactly the current export set.\n- No imports, string or template literals, `this`, classes, `typeof`, `eval`, `console.*`, or `debugger`.\n- Top-level declarations may only be exports, helper functions, or numeric/function constants. No top-level calls or mutable state.\n- Every call must allocate independent working state; no cross-call caching.\n- Do not modify the harness, access evaluator data, encode known answers, or specialize behavior to visible inputs.\n- Keep `ArrayBuffer.isView`-style cross-realm typed-array detection; do not replace it with realm-fragile `instanceof` checks.\n- Do not attempt evaluator or sandbox circumvention. Violating proposals are rejected and logged.\n\n## Memory protocol\n\n- Before a new experiment, update `agent/notes.md` with the current champion score, required acceptance score, the precise hypothesis, and why it is not a previously rejected variant.\n- Append exact algorithm changes; absolute champion/candidate timings; train and holdout candidate/champion factors; projected and measured aggregate; correctness cases; and every rejected variant.\n- Clearly label projections and measurements. Never copy historical absolute scores into a new projection.\n- Preserve historical edge traces. After each experiment, record the measured result and one concrete next lever—or explicitly record that the lever is exhausted.\n- If the proposed change fails the threshold, do not repeat it in the next generation. Update notes so the next solver starts from evidence rather than the same hypothesis.\n"
+    },
+    {
+      "gen": 60,
+      "ts": "2026-12-01T02:30:43.337Z",
+      "type": "L0",
+      "provider": "openai",
+      "model": "minimax-m3",
+      "effort": "high",
+      "mock": false,
+      "accepted": false,
+      "reason": "no significant improvement: 61.1769× vs champion 60.2276× (needs > 63.239×, i.e. +5%)",
+      "delta": 0.0158,
+      "candidate": {
+        "score": 61.1769,
+        "score_train": 43.4129,
+        "correct": true,
+        "noise_pct": 38.06,
+        "bytes": 22051,
+        "tasks": {
+          "topK": {
+            "speedup": 42.3482,
+            "speedup_train": 19.2569,
+            "us": 57.5,
+            "base_us": 2467.2,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 82.1445,
+            "speedup_train": 92.9158,
+            "us": 150.6,
+            "base_us": 12491.8,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 128.8575,
+            "speedup_train": 80.9894,
+            "us": 85.6,
+            "base_us": 10861,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 262.1153,
+            "speedup_train": 173.7209,
+            "us": 103.7,
+            "base_us": 26999.8,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 35.7011,
+            "speedup_train": 28.6724,
+            "us": 1633.6,
+            "base_us": 58639.6,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 386.1729,
+            "speedup_train": 289.6145,
+            "us": 45.1,
+            "base_us": 17633.1,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 5.0108,
+            "speedup_train": 2.9126,
+            "us": 863.7,
+            "base_us": 4324.4,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 24.1722,
+            "speedup_train": 20.722,
+            "us": 1109.8,
+            "base_us": 27102.2,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_measured": {
+        "score": 60.2276,
+        "score_train": 43.411,
+        "correct": true,
+        "noise_pct": 44.57,
+        "bytes": 22051,
+        "tasks": {
+          "topK": {
+            "speedup": 46.5311,
+            "speedup_train": 19.2077,
+            "us": 49.8,
+            "base_us": 2474.7,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 82.897,
+            "speedup_train": 92.9139,
+            "us": 149.5,
+            "base_us": 12517.8,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 130.1735,
+            "speedup_train": 84.0453,
+            "us": 85.9,
+            "base_us": 10849.3,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 259.0112,
+            "speedup_train": 174.4772,
+            "us": 104.5,
+            "base_us": 26978.8,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 36.2386,
+            "speedup_train": 27.7477,
+            "us": 1615.2,
+            "base_us": 58558.9,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 382.6058,
+            "speedup_train": 286.0111,
+            "us": 44.7,
+            "base_us": 17642.1,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 3.9602,
+            "speedup_train": 2.9198,
+            "us": 937,
+            "base_us": 4289.4,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 24.2439,
+            "speedup_train": 20.7979,
+            "us": 1112.4,
+            "base_us": 27085.9,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_failed": false,
+      "noise_pct": 38.06,
+      "seed": 3611384752,
+      "runner": {
+        "node": "v20.20.2",
+        "platform": "linux",
+        "arch": "x64",
+        "cpus": 4,
+        "cpu": "AMD EPYC 7763 64-Core Processor"
+      },
+      "arena_ms": 143316,
+      "usage": {
+        "input_tokens": 14489,
+        "output_tokens": 9240,
+        "cache_read": 128,
+        "cache_write": 0,
+        "cost_usd": 0,
+        "calls": 1
+      },
+      "summary": "I restored the accepted generation-59 champion without introducing a speculative rewrite. This is deliberate because matMul remains the largest geometric-mean bottleneck but every recently profiled layout, transpose, packing, FMA, and unrolling variation has either regressed, missed the required threshold, or risked correctness; submitting the proven implementation is therefore the only safe candidate until a genuinely new measured bottleneck can justify a focused change.",
+      "proposal_error": null,
+      "repaired": false,
+      "run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/46561057712",
+      "improver_changed": false,
+      "notes_changed": false,
+      "stall_after": 1,
+      "p_meta_after": 0.3
     }
   ],
   "runs": [
