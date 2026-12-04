@@ -11040,14 +11040,14 @@
     },
     {
       "ts": "2026-10-24T04:53:48.033Z",
-      "last_ts": "2026-12-03T07:42:00.749Z",
+      "last_ts": "2026-12-04T20:57:20.057Z",
       "status": "failed",
       "stage": "propose",
       "reason": "job ① propose failure — see the run log",
-      "count": 25,
+      "count": 26,
       "run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/40063528303",
-      "last_run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/47059960938"
+      "last_run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/47423685351"
     }
   ],
-  "last_heartbeat_commit": "2026-12-03T07:42:00.749Z"
+  "last_heartbeat_commit": "2026-12-04T20:57:20.057Z"
 }
