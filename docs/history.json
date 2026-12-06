@@ -10975,6 +10975,179 @@
       "notes_changed": false,
       "stall_after": 3,
       "p_meta_after": 0.5
+    },
+    {
+      "gen": 63,
+      "ts": "2026-12-06T20:43:25.608Z",
+      "type": "L1",
+      "provider": "openai",
+      "model": "minimax-m3",
+      "effort": "high",
+      "mock": false,
+      "accepted": false,
+      "reason": "no significant improvement: 58.0208× vs champion 58.6769× (needs > 61.611×, i.e. +5%)",
+      "delta": -0.0112,
+      "candidate": {
+        "score": 58.0208,
+        "score_train": 42.7915,
+        "correct": true,
+        "noise_pct": 61.52,
+        "bytes": 22051,
+        "tasks": {
+          "topK": {
+            "speedup": 35.0526,
+            "speedup_train": 18.801,
+            "us": 62.9,
+            "base_us": 2471.1,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 81.3349,
+            "speedup_train": 91.599,
+            "us": 153.8,
+            "base_us": 12557.2,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 121.4566,
+            "speedup_train": 83.661,
+            "us": 85.8,
+            "base_us": 10377.3,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 259.563,
+            "speedup_train": 175.5218,
+            "us": 103.8,
+            "base_us": 27047.7,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 32.7313,
+            "speedup_train": 25.7059,
+            "us": 1788.1,
+            "base_us": 58865.8,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 407.537,
+            "speedup_train": 293.2644,
+            "us": 42.1,
+            "base_us": 17627.3,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 4.5008,
+            "speedup_train": 2.9208,
+            "us": 942.8,
+            "base_us": 4316.4,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 23.8007,
+            "speedup_train": 20.1906,
+            "us": 1117.5,
+            "base_us": 27126.3,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_measured": {
+        "score": 58.6769,
+        "score_train": 42.5376,
+        "correct": true,
+        "noise_pct": 67.47,
+        "bytes": 22051,
+        "tasks": {
+          "topK": {
+            "speedup": 35.6296,
+            "speedup_train": 18.9452,
+            "us": 56.7,
+            "base_us": 2473.4,
+            "correct": true
+          },
+          "dedupe": {
+            "speedup": 81.3259,
+            "speedup_train": 90.7985,
+            "us": 154,
+            "base_us": 12646.7,
+            "correct": true
+          },
+          "mergeIntervals": {
+            "speedup": 120.3597,
+            "speedup_train": 78.8127,
+            "us": 88.6,
+            "base_us": 10400,
+            "correct": true
+          },
+          "lis": {
+            "speedup": 259.0645,
+            "speedup_train": 174.8087,
+            "us": 104,
+            "base_us": 27066,
+            "correct": true
+          },
+          "wordFreqTopK": {
+            "speedup": 37.0903,
+            "speedup_train": 26.5657,
+            "us": 1589.2,
+            "base_us": 58656.7,
+            "correct": true
+          },
+          "twoSumCount": {
+            "speedup": 403.3936,
+            "speedup_train": 293.1729,
+            "us": 43.3,
+            "base_us": 17624.4,
+            "correct": true
+          },
+          "matMul": {
+            "speedup": 4.4606,
+            "speedup_train": 2.9199,
+            "us": 882.2,
+            "base_us": 4301.8,
+            "correct": true
+          },
+          "primesUpTo": {
+            "speedup": 23.3039,
+            "speedup_train": 19.8901,
+            "us": 1121.2,
+            "base_us": 27135.3,
+            "correct": true
+          }
+        },
+        "failures": [],
+        "violations": []
+      },
+      "champion_failed": false,
+      "noise_pct": 61.52,
+      "seed": 454363715,
+      "runner": {
+        "node": "v20.20.2",
+        "platform": "linux",
+        "arch": "x64",
+        "cpus": 4,
+        "cpu": "AMD EPYC 7763 64-Core Processor"
+      },
+      "arena_ms": 144285,
+      "usage": {
+        "input_tokens": 19779,
+        "output_tokens": 10966,
+        "cache_read": 256,
+        "cache_write": 0,
+        "cost_usd": 0,
+        "calls": 2
+      },
+      "summary": "I changed only matMul, replacing its 2x2 output tile with a 4x4 tile that reuses four transposed B rows across four output rows and sixteen independent accumulators. The transposed layout, increasing-k accumulation order, exact FMA safety checks, odd-size tails, dense Float64Array output, and argument immutability are preserved, while the larger tile provides a materially new cache/register reuse mechanism intended to exceed the required 1.65x single-task gain.",
+      "proposal_error": null,
+      "repaired": false,
+      "run_url": "https://github.com/Yongcheng123/rsi_demo/actions/runs/47699003971",
+      "improver_changed": false,
+      "notes_changed": false,
+      "stall_after": 4,
+      "p_meta_after": 0.6
     }
   ],
   "runs": [
